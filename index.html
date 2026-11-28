@@ -479,7 +479,36 @@ footer p{font-size:12px;color:#b6c6d6}
 </head>
 <body>
   <header>
-  <div class="container header-inner">
+<section id="account" class="container" style="max-width:600px;margin:35px auto;padding:25px;background:#fff;border:1px solid #ddd;border-radius:16px;color:#173454">
+  <h2 style="text-align:center">حساب کاربری EHSAN BOOKS</h2>
+
+  <div id="accountForms">
+    <div id="registerForm">
+      <h3>ثبت‌نام</h3>
+      <input id="registerName" type="text" placeholder="نام کامل" style="width:100%;padding:12px;margin:7px 0">
+      <input id="registerEmail" type="email" placeholder="ایمیل" style="width:100%;padding:12px;margin:7px 0">
+      <input id="registerPassword" type="password" placeholder="رمز عبور (حداقل ۱۰ کاراکتر)" style="width:100%;padding:12px;margin:7px 0">
+      <button type="button" onclick="registerUser()" style="padding:12px 22px;background:#173454;color:white;border:0;border-radius:8px">ثبت‌نام</button>
+    </div>
+
+    <hr style="margin:25px 0">
+
+    <div id="loginForm">
+      <h3>ورود</h3>
+      <input id="loginEmail" type="email" placeholder="ایمیل" style="width:100%;padding:12px;margin:7px 0">
+      <input id="loginPassword" type="password" placeholder="رمز عبور" style="width:100%;padding:12px;margin:7px 0">
+      <button type="button" onclick="loginUser()" style="padding:12px 22px;background:#36a9a2;color:white;border:0;border-radius:8px">ورود</button>
+    </div>
+  </div>
+
+  <div id="accountMessage" role="status" style="margin-top:15px"></div>
+
+  <div id="loggedIn" style="display:none;text-align:center">
+    <h3 id="welcomeUser"></h3>
+    <button type="button" onclick="logoutUser()" style="padding:12px 22px;background:#173454;color:white;border:0;border-radius:8px">خروج از حساب</button>
+  </div>
+</section>
+    <div class="container header-inner">
     <a class="logo-area" href="#home">
       <svg class="logo-icon" viewBox="0 0 100 100" fill="none">
         <circle cx="50" cy="50" r="46" stroke="#36c6bd" stroke-width="2.5"/>
@@ -508,13 +537,7 @@ footer p{font-size:12px;color:#b6c6d6}
       <button class="lang-btn" id="langButton" onclick="changeLanguage()">English</button>
     </nav>
   </div>
-</header>
-
-
-
-        
-  
-      
+</header>      
 
 <main>
 <section class="hero" id="home">
@@ -1094,7 +1117,115 @@ document.addEventListener("DOMContentLoaded", function() {
   showFavorites();
   applyBookFilters();
 });
-             </script> 
+    const API_URL = "https://mokeehsan-books-api-294e.mojtabaloloei2.workers.dev";
+
+function accountMessage(message, success = false) {
+  const el = document.getElementById("accountMessage");
+  if (!el) return;
+  el.textContent = message;
+  el.style.color = success ? "green" : "red";
+}
+
+async function accountRequest(path, data = null, token = "") {
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = "Bearer " + token;
+
+  const response = await fetch(API_URL + path, {
+    method: data ? "POST" : "GET",
+    headers,
+    body: data ? JSON.stringify(data) : undefined
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || "خطا در ارتباط با سرور");
+  }
+
+  return result;
+}
+
+function showLoggedIn(user) {
+  document.getElementById("accountForms").style.display = "none";
+  document.getElementById("loggedIn").style.display = "block";
+  document.getElementById("welcomeUser").textContent =
+    "خوش آمدید، " + user.name;
+}
+
+async function registerUser() {
+  const name = document.getElementById("registerName").value.trim();
+  const email = document.getElementById("registerEmail").value.trim();
+  const password = document.getElementById("registerPassword").value;
+
+  if (!name || !email || password.length < 10) {
+    accountMessage("نام، ایمیل و رمز حداقل ۱۰ کاراکتری را وارد کنید.");
+    return;
+  }
+
+  try {
+    accountMessage("در حال ثبت‌نام...");
+
+    const result = await accountRequest("/register", {
+      name,
+      email,
+      password
+    });
+
+    localStorage.setItem("ehsanUserToken", result.token);
+    showLoggedIn(result.user);
+    accountMessage("ثبت‌نام با موفقیت انجام شد.", true);
+  } catch (error) {
+    accountMessage(error.message);
+  }
+}
+
+async function loginUser() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  try {
+    accountMessage("در حال ورود...");
+
+    const result = await accountRequest("/login", {
+      email,
+      password
+    });
+
+    localStorage.setItem("ehsanUserToken", result.token);
+    showLoggedIn(result.user);
+    accountMessage("ورود موفق بود.", true);
+  } catch (error) {
+    accountMessage(error.message);
+  }
+}
+
+async function logoutUser() {
+  const token = localStorage.getItem("ehsanUserToken");
+
+  try {
+    await accountRequest("/logout", {}, token);
+  } catch (error) {}
+
+  localStorage.removeItem("ehsanUserToken");
+  document.getElementById("accountForms").style.display = "block";
+  document.getElementById("loggedIn").style.display = "none";
+  accountMessage("از حساب خارج شدید.", true);
+}
+
+async function checkUserLogin() {
+  const token = localStorage.getItem("ehsanUserToken");
+  if (!token) return;
+
+  try {
+    const result = await accountRequest("/me", null, token);
+    showLoggedIn(result.user);
+  } catch (error) {
+    localStorage.removeItem("ehsanUserToken");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", checkUserLogin);      
+     </script> 
     
 </body>
 </html>
