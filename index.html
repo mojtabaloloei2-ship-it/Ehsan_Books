@@ -561,6 +561,8 @@ footer p{font-size:12px;color:#b6c6d6}
 
   <div id="loggedIn" style="display:none;text-align:center">
     <h3 id="welcomeUser"></h3>
+   <p id="userEmail"></p>
+<p id="userCreatedAt"></p>
     <button type="button" onclick="logoutUser()" style="padding:12px 22px;background:#173454;color:white;border:0;border-radius:8px">خروج از حساب</button>
   </div>
 </section>
@@ -1148,8 +1150,15 @@ async function accountRequest(path, data = null, token = "") {
 function showLoggedIn(user) {
   document.getElementById("accountForms").style.display = "none";
   document.getElementById("loggedIn").style.display = "block";
+
   document.getElementById("welcomeUser").textContent =
     "خوش آمدید، " + user.name;
+
+  document.getElementById("userEmail").textContent =
+    "ایمیل: " + (user.email || "ثبت نشده");
+
+  document.getElementById("userCreatedAt").textContent =
+    "تاریخ ثبت‌نام: " + (user.created_at || "نامشخص");
 }
 
 async function registerUser() {
