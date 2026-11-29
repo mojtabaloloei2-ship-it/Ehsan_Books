@@ -1163,10 +1163,49 @@ function showLoggedIn(user) {
   document.getElementById("userEmail").textContent =
     "ایمیل: " + (user.email || "ثبت نشده");
 
-  document.getElementById("userCreatedAt").textContent =
+    document.getElementById("userCreatedAt").textContent =
     "تاریخ ثبت‌نام: " + (user.created_at || "نامشخص");
-}
 
+  loadSubscription();
+       }
+    
+
+async function loadSubscription() {
+  const token = localStorage.getItem("ehsanUserToken");
+  const statusEl = document.getElementById("subscriptionStatus");
+  const planEl = document.getElementById("subscriptionPlan");
+  const datesEl = document.getElementById("subscriptionDates");
+
+  if (!token || !statusEl) return;
+
+  try {
+    statusEl.textContent = "در حال دریافت وضعیت اشتراک...";
+
+    const result = await accountRequest("/subscription", null, token);
+    const sub = result.subscription;
+
+    if (!sub || sub.status === "none") {
+      statusEl.textContent = "هنوز اشتراکی خریداری نشده است.";
+      planEl.textContent = "";
+      datesEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "وضعیت: " + (sub.status || "نامشخص");
+
+    planEl.textContent =
+      "طرح: " + (sub.plan_name || "نامشخص") +
+      (sub.duration_months ? " (" + sub.duration_months + " ماهه)" : "");
+
+    datesEl.textContent =
+      "شروع: " + (sub.start_date || "نامشخص") +
+      " | پایان: " + (sub.end_date || "نامشخص");
+
+  } catch (error) {
+    statusEl.textContent =
+      "خطا در دریافت وضعیت اشتراک: " + error.message;
+  }
+}
 async function registerUser() {
   const name = document.getElementById("registerName").value.trim();
   const email = document.getElementById("registerEmail").value.trim();
