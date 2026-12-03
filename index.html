@@ -568,6 +568,12 @@ footer p{font-size:12px;color:#b6c6d6}
   <p id="subscriptionStatus" style="margin:5px 0">در حال بررسی وضعیت اشتراک...</p>
   <p id="subscriptionPlan" style="margin:5px 0"></p>
   <p id="subscriptionDates" style="margin:5px 0"></p>
+<div style="margin-top:18px;padding:15px;background:#fff;border:1px solid #d9e2ec;border-radius:10px">
+  <h4>سوابق خرید کتاب‌های من</h4>
+  <div id="purchasesList">
+    در حال بررسی سوابق خرید...
+  </div>
+</div>
   </div>
     <button type="button" onclick="logoutUser()" style="padding:12px 22px;background:#173454;color:white;border:0;border-radius:8px">خروج از حساب</button>
   </div>
@@ -1167,7 +1173,8 @@ function showLoggedIn(user) {
     "تاریخ ثبت‌نام: " + (user.created_at || "نامشخص");
 
   loadSubscription();
-       }
+    loadPurchases();
+}
     
 
 async function loadSubscription() {
@@ -1205,8 +1212,57 @@ async function loadSubscription() {
     statusEl.textContent =
       "خطا در دریافت وضعیت اشتراک: " + error.message;
   }
+
 }
-async function registerUser() {
+
+
+async function loadPurchases() {
+  const token = localStorage.getItem("ehsanUserToken");
+  const listEl = document.getElementById("purchasesList");
+
+  if (!token || !listEl) return;
+
+  try {
+    listEl.textContent = "در حال دریافت سوابق خرید...";
+
+    const result = await accountRequest("/purchases", null, token);
+    const purchases = result.purchases || [];
+
+    if (purchases.length === 0) {
+      listEl.textContent = "هنوز کتابی خریداری نکرده‌اید.";
+      return;
+    }
+
+    listEl.textContent = "";
+
+    purchases.forEach(function(item) {
+      const row = document.createElement("div");
+
+      const book = document.createElement("p");
+      book.textContent = "کتاب: " + (item.book_id || "نامشخص");
+
+      const amount = document.createElement("p");
+      amount.textContent =
+        "مبلغ: " + (item.amount ?? "نامشخص") +
+        " " + (item.currency || "");
+
+      const status = document.createElement("p");
+      status.textContent = "وضعیت: " + (item.status || "نامشخص");
+
+      row.append(book, amount, status);
+      listEl.appendChild(row);
+
+      const line = document.createElement("hr");
+      listEl.appendChild(line);
+    });
+
+  } catch (error) {
+    listEl.textContent = "خطا در دریافت سوابق خرید.";
+  }
+}
+
+
+       async function registerUser() {
   const name = document.getElementById("registerName").value.trim();
   const email = document.getElementById("registerEmail").value.trim();
   const password = document.getElementById("registerPassword").value;
