@@ -1184,7 +1184,28 @@ async function accountRequest(path, data = null, token = "") {
 
   return result;
 }
+async function checkAdminAccess() {
+  const panel = document.getElementById("adminAccessNotice");
+  const token = localStorage.getItem("ehsanUserToken");
 
+  panel.style.display = "none";
+
+  if (!token) return;
+
+  try {
+    const result = await accountRequest(
+      "/admin/check",
+      null,
+      token
+    );
+
+    if (result.success && result.role === "admin") {
+      panel.style.display = "block";
+    }
+  } catch (error) {
+    panel.style.display = "none";
+  }
+      }
 function showLoggedIn(user) {
   document.getElementById("accountForms").style.display = "none";
   document.getElementById("loggedIn").style.display = "block";
