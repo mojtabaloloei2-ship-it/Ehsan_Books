@@ -1347,6 +1347,27 @@ async function checkUserLogin() {
 }
 
 document.addEventListener("DOMContentLoaded", checkUserLogin);      
+    async function buyBook(bookId) {
+  const token = localStorage.getItem("ehsanUserToken");
+
+  if (!token) {
+    accountMessage("برای خرید کتاب ابتدا وارد حساب کاربری خود شوید.");
+
+    document.getElementById("accountForms").style.display = "block";
+    document.getElementById("loggedIn").style.display = "none";
+
+    document.getElementById("accountForms").scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+
+    return;
+  }
+
+  accountMessage(
+    "شما وارد حساب شده‌اید. در حال آماده‌سازی خرید کتاب: " + bookId
+  );
+    }
      </script> 
     
 </body>
