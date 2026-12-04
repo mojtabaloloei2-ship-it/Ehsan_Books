@@ -1220,7 +1220,9 @@ function showLoggedIn(user) {
     "تاریخ ثبت‌نام: " + (user.created_at || "نامشخص");
 
   loadSubscription();
-    loadPurchases();
+loadPurchases();
+checkAdminAccess();
+    
 }
     
 
