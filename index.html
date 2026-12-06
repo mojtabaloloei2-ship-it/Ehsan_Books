@@ -1185,21 +1185,15 @@ async function accountRequest(path, data = null, token = "") {
   return result;
 }
 
+
+
 async function checkAdminAccess() {
   const panel = document.getElementById("adminAccessNotice");
   const token = localStorage.getItem("ehsanUserToken");
 
-  if (!panel) return;
-
   panel.style.display = "none";
 
   if (!token) return;
-
-  const startTime = performance.now();
-  const message = panel.querySelector("p");
-
-  panel.style.display = "block";
-  message.textContent = "در حال بررسی دسترسی مدیر...";
 
   try {
     const result = await accountRequest(
@@ -1208,20 +1202,14 @@ async function checkAdminAccess() {
       token
     );
 
-    const elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
-
     if (result.success && result.role === "admin") {
-      message.textContent =
-        "دسترسی مدیر تأیید شد. زمان بررسی: " + elapsed + " ثانیه";
-    } else {
-      panel.style.display = "none";
+      panel.querySelector("p").textContent =
+        "دسترسی مدیر تأیید شد.";
+
+      panel.style.display = "block";
     }
-
   } catch (error) {
-    const elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
-
-    message.textContent =
-      "خطا در بررسی دسترسی مدیر. زمان: " + elapsed + " ثانیه";
+    panel.style.display = "none";
   }
 }
 
