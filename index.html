@@ -1358,17 +1358,22 @@ async function loginUser() {
   }
 }
 
+
 async function logoutUser() {
   const token = localStorage.getItem("ehsanUserToken");
 
-  try {
-    await accountRequest("/logout", {}, token);
-  } catch (error) {}
-
+  // خروج فوری از حساب در مرورگر
   localStorage.removeItem("ehsanUserToken");
+
   document.getElementById("accountForms").style.display = "block";
   document.getElementById("loggedIn").style.display = "none";
+
   accountMessage("از حساب خارج شدید.", true);
+
+  // ارسال درخواست خروج به سرور در پس‌زمینه
+  if (token) {
+    accountRequest("/logout", {}, token).catch(() => {});
+  }
 }
 
 async function checkUserLogin() {
