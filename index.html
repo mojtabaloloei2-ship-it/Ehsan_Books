@@ -1421,6 +1421,27 @@ async function logoutUser() {
   }
 }
 
+function openAdminBooksPanel() {
+  const panel = document.getElementById("adminBooksPanel");
+  const message = document.getElementById("adminBooksMessage");
+
+  if (!panel) {
+    alert("پنل مدیریت کتاب‌ها پیدا نشد.");
+    return;
+  }
+
+  panel.style.display = "block";
+
+  if (message) {
+    message.textContent = "";
+  }
+
+  panel.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
 async function checkUserLogin() {
   const token = localStorage.getItem("ehsanUserToken");
   if (!token) return;
