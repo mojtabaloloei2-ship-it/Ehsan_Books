@@ -609,6 +609,7 @@ style="display:none;margin:20px 0;padding:20px;background:white;border:1px solid
 
 </div>
   </div> 
+  </div>
     <section class="content-section" id="categories">
   <div class="container">
     <div class="section-heading">
@@ -1421,6 +1422,51 @@ async function logoutUser() {
   }
 }
 
+
+function escapeBookText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char];
+  });
+}
+
+async function loadAdminBooks() {
+  const list = document.getElementById("adminBooksList");
+  const token = localStorage.getItem("ehsanUserToken");
+
+  if (!list) return;
+
+  list.textContent = "در حال دریافت فهرست کتاب‌ها...";
+
+  try {
+    const result = await accountRequest("/admin/books", null, token);
+    const books = Array.isArray(result.books) ? result.books : [];
+
+    if (books.length === 0) {
+      list.textContent = "هنوز کتابی ثبت نشده است.";
+      return;
+    }
+
+    list.innerHTML = books.map(function(book) {
+      return `
+        <div style="padding:12px;margin:10px 0;border:1px solid #d9e2ec;border-radius:9px">
+          <strong>${escapeBookText(book.title_fa || "بدون عنوان")}</strong>
+          <p>شناسه: ${escapeBookText(book.book_id)}</p>
+          <p>قیمت: ${escapeBookText(book.price)}</p>
+        </div>
+      `;
+    }).join("");
+
+  } catch (error) {
+    list.textContent = "خطا در دریافت کتاب‌ها: " + error.message;
+  }
+}
+
 function openAdminBooksPanel() {
   const panel = document.getElementById("adminBooksPanel");
   const message = document.getElementById("adminBooksMessage");
@@ -1436,11 +1482,14 @@ function openAdminBooksPanel() {
     message.textContent = "";
   }
 
+  loadAdminBooks();
+
   panel.scrollIntoView({
     behavior: "smooth",
     block: "start"
   });
 }
+
 
 async function checkUserLogin() {
   const token = localStorage.getItem("ehsanUserToken");
