@@ -1666,6 +1666,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     const data = await response.json();
     if (!Array.isArray(data.books)) return;
 
+    list.querySelectorAll(".buy-book-btn").forEach(btn => btn.remove());
+
     for (const book of data.books) {
       const existing = Array.from(
         list.querySelectorAll(".book")
@@ -1676,76 +1678,101 @@ document.addEventListener("DOMContentLoaded", async function () {
           normalizeText(book.title_fa));
       });
 
+      let card = existing;
+
       if (existing) {
         existing.dataset.bookId = book.book_id;
+
         const img = existing.querySelector(".book-cover img");
         if (img && book.cover_image) {
           img.src = book.cover_image;
         }
-        continue;
+      } else {
+        card = document.createElement("article");
+        card.className = "book";
+        card.dataset.bookId = book.book_id;
+        card.dataset.category = book.category || "success";
+        card.dataset.search =
+          book.title_fa + " " + (book.title_en || "");
+
+        const cover = document.createElement("div");
+        cover.className = "book-cover";
+
+        if (book.cover_image) {
+          const img = document.createElement("img");
+          img.src = book.cover_image;
+          img.alt = book.title_fa;
+          img.style.cssText =
+            "width:100%;height:100%;object-fit:contain";
+          cover.appendChild(img);
+        }
+
+        const title = document.createElement("h3");
+        title.dataset.fa = book.title_fa;
+        title.dataset.en = book.title_en || book.title_fa;
+        title.textContent = currentLanguage === "fa"
+          ? title.dataset.fa : title.dataset.en;
+
+        const desc = document.createElement("p");
+        desc.dataset.fa = book.description_fa || "";
+        desc.dataset.en = book.description_en ||
+          book.description_fa || "";
+        desc.textContent = currentLanguage === "fa"
+          ? desc.dataset.fa : desc.dataset.en;
+
+        card.append(cover, title, desc);
+
+        if (book.summary_url) {
+          try {
+            const url = new URL(book.summary_url);
+            if (["https:", "http:"].includes(url.protocol)) {
+              const link = document.createElement("a");
+              link.className = "book-link";
+              link.href = url.href;
+              link.dataset.fa = "مطالعه خلاصه";
+              link.dataset.en = "Read Summary";
+              link.textContent = currentLanguage === "fa"
+                ? link.dataset.fa : link.dataset.en;
+              card.appendChild(link);
+            }
+          } catch (e) {}
+        }
+
+        const favorite = document.createElement("button");
+        favorite.className = "favorite-btn";
+        favorite.type = "button";
+        favorite.onclick = function () {
+          toggleFavorite(this);
+        };
+        card.appendChild(favorite);
+
+        list.insertBefore(
+          card,
+          document.getElementById("noResult")
+        );
       }
 
-      const card = document.createElement("article");
-      card.className = "book";
-      card.dataset.bookId = book.book_id;
-      card.dataset.category = book.category || "success";
-      card.dataset.search =
-        book.title_fa + " " + (book.title_en || "");
+      if (
+        Number(book.has_legal_license) === 1 &&
+        Number(book.is_published) === 1 &&
+        Number(book.price) > 0
+      ) {
+        const buy = document.createElement("button");
+        buy.className = "buy-book-btn";
+        buy.type = "button";
+        buy.dataset.fa = "خرید نسخه کامل";
+        buy.dataset.en = "Buy Full Book";
+        buy.textContent = currentLanguage === "fa"
+          ? buy.dataset.fa : buy.dataset.en;
 
-      const cover = document.createElement("div");
-      cover.className = "book-cover";
+        buy.onclick = function () {
+          alert(currentLanguage === "fa"
+            ? "سیستم پرداخت به‌زودی فعال می‌شود."
+            : "Payment will be available soon.");
+        };
 
-      if (book.cover_image) {
-        const img = document.createElement("img");
-        img.src = book.cover_image;
-        img.alt = book.title_fa;
-        img.style.cssText =
-          "width:100%;height:100%;object-fit:contain";
-        cover.appendChild(img);
+        card.appendChild(buy);
       }
-
-      const title = document.createElement("h3");
-      title.dataset.fa = book.title_fa;
-      title.dataset.en = book.title_en || book.title_fa;
-      title.textContent = currentLanguage === "fa"
-        ? title.dataset.fa : title.dataset.en;
-
-      const desc = document.createElement("p");
-      desc.dataset.fa = book.description_fa || "";
-      desc.dataset.en = book.description_en ||
-        book.description_fa || "";
-      desc.textContent = currentLanguage === "fa"
-        ? desc.dataset.fa : desc.dataset.en;
-
-      card.append(cover, title, desc);
-
-      if (book.summary_url) {
-        try {
-          const url = new URL(book.summary_url);
-          if (["https:", "http:"].includes(url.protocol)) {
-            const link = document.createElement("a");
-            link.className = "book-link";
-            link.href = url.href;
-            link.dataset.fa = "مطالعه خلاصه";
-            link.dataset.en = "Read Summary";
-            link.textContent = currentLanguage === "fa"
-              ? link.dataset.fa : link.dataset.en;
-            card.appendChild(link);
-          }
-        } catch (e) {}
-      }
-
-      const favorite = document.createElement("button");
-      favorite.className = "favorite-btn";
-      favorite.type = "button";
-      favorite.onclick = function () {
-        toggleFavorite(this);
-      };
-      card.appendChild(favorite);
-
-      list.insertBefore(
-        card, document.getElementById("noResult")
-      );
     }
 
     showFavorites();
