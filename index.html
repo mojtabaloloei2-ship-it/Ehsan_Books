@@ -1582,6 +1582,44 @@ document.addEventListener("DOMContentLoaded", checkUserLogin);
     "شما وارد حساب شده‌اید. در حال آماده‌سازی خرید کتاب: " + bookId
   );
     }
+    document.getElementById("adminAddBookForm")
+.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const message = document.getElementById("adminBooksMessage");
+  const token = localStorage.getItem("ehsanUserToken");
+
+  const book = {
+    book_id: document.getElementById("bookId").value.trim(),
+    title_fa: document.getElementById("bookTitleFa").value.trim(),
+    title_en: document.getElementById("bookTitleEn").value.trim(),
+    description_fa: document.getElementById("bookDescriptionFa").value.trim(),
+    description_en: document.getElementById("bookDescriptionEn").value.trim(),
+    category: document.getElementById("bookCategory").value,
+    cover_image: document.getElementById("bookCover").value.trim(),
+    summary_url: document.getElementById("bookSummary").value.trim(),
+    full_book_url: document.getElementById("bookFullUrl").value.trim(),
+    price: Number(document.getElementById("bookPrice").value),
+    currency: "IRT",
+    has_legal_license: document.getElementById("bookHasLicense").checked
+  };
+
+  if (!token) {
+    message.textContent = "ابتدا وارد حساب مدیر شوید.";
+    return;
+  }
+
+  message.textContent = "در حال ثبت کتاب...";
+
+  try {
+    await accountRequest("/admin/books/create", book, token);
+    message.textContent = "کتاب با موفقیت ثبت شد.";
+    this.reset();
+    await loadAdminBooks();
+  } catch (error) {
+    message.textContent = "خطا در ثبت کتاب: " + error.message;
+  }
+});
      </script> 
     
 </body>
