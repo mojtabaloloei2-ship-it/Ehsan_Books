@@ -604,9 +604,15 @@ style="display:none;margin:20px 0;padding:20px;background:white;border:1px solid
 
   <div style="margin:20px 0;padding:16px;border:1px solid #36c6bd;border-radius:10px">
 
-    <h3 style="color:#173454">افزودن کتاب جدید</h3>
+  <button type="button"
+onclick="var f=document.getElementById('adminAddBookForm'); f.style.display=f.style.display==='none'?'block':'none';"
+style="width:100%;padding:15px;background:#36c6bd;color:#0b1830;border:0;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer">
+➕ افزودن کتاب جدید
+</button>
 
-    <form id="adminAddBookForm">
+<form id="adminAddBookForm" style="display:none">
+
+    
 
       <input id="bookId" placeholder="شناسه کتاب" required style="width:100%;padding:12px;margin:6px 0">
 
