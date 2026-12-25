@@ -1259,7 +1259,6 @@ function accountMessage(message, success = false) {
 
 async function accountRequest(path, data = null, token = "") {
   const isPost = data !== null;
-
   const headers = {};
 
   if (isPost) {
@@ -1270,27 +1269,43 @@ async function accountRequest(path, data = null, token = "") {
     headers.Authorization = "Bearer " + token;
   }
 
-  const response = await fetch(API_URL + path, {
-    method: isPost ? "POST" : "GET",
-    headers,
-    body: isPost ? JSON.stringify(data) : undefined
-  });
-
-  let result;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => {
+    controller.abort();
+  }, 15000);
 
   try {
-    result = await response.json();
-  } catch {
-    throw new Error("پاسخ سرور قابل خواندن نیست.");
-  }
+    const response = await fetch(API_URL + path, {
+      method: isPost ? "POST" : "GET",
+      headers,
+      body: isPost ? JSON.stringify(data) : undefined,
+      signal: controller.signal,
+      cache: "no-store"
+    });
 
-  if (!response.ok) {
-    throw new Error(result.error || "خطا در ارتباط با سرور");
-  }
+    const result = await response.json();
 
-  return result;
+    if (!response.ok) {
+      throw new Error(result.error || "خطا در ارتباط با سرور");
+    }
+
+    return result;
+
+  } catch (error) {
+    if (error.name === "AbortError") {
+      throw new Error("زمان انتظار پاسخ سرور به پایان رسید.");
+    }
+
+    if (error instanceof TypeError) {
+      throw new Error("ارتباط با سرور برقرار نشد.");
+    }
+
+    throw error;
+
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
-
 
 
 
