@@ -1632,26 +1632,103 @@ async function checkUserLogin() {
 
 document.addEventListener("DOMContentLoaded", checkUserLogin);      
     async function buyBook(bookId) {
+  const token = // Create pending book purchase
+if (
+  request.method === "POST" &&
+  path === "/purchases/create"
+) {
+  const session = await getSessionUser(db, request, env);
+
+  if (session.error) {
+    return json({ error: session.error }, session.status);
+  }
+
+  const body = await request.json();
+  const bookId = String(body.book_id || "").trim();
+
+  if (!bookId) {
+    return json({ error: "شناسه کتاب معتبر نیست." }, 400);
+  }
+
+  const book = await db.prepare(`
+    SELECT book_id, price, currency, is_published,
+           has_legal_license, full_book_url
+    FROM books
+    WHERE book_id = ?
+    LIMIT 1
+  `).bind(bookId).first();
+
+  if (!book || Number(book.is_published) !== 1) {
+    return json({ error: "کتاب منتشرشده‌ای با این شناسه پیدا نشد." }, 404);
+  }
+
+  if (
+    Number(book.has_legal_license) !== 1 ||
+    !book.full_book_url
+  ) {
+    return json({ error: "نسخه کامل این کتاب فعلاً قابل فروش نیست." }, 400);
+  }
+
+  const amount = Number(book.price);
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return json({ error: "قیمت کتاب معتبر نیست." }, 400);
+  }
+
+  const result = await db.prepare(`
+    INSERT INTO book_purchases
+      (user_id, book_id, amount, currency, status)
+    VALUES (?, ?, ?, ?, 'pending')
+  `).bind(
+    session.userId,
+    book.book_id,
+    amount,
+    book.currency || "IRR"
+  ).run();
+
+  return json({
+    success: true,
+    order_id: result.meta.last_row_id,
+    book_id: book.book_id,
+    amount,
+    currency: book.currency || "IRR",
+    status: "pending",
+    message: "سفارش ثبت شد و در انتظار پرداخت است."
+  }, 201);
+async function buyBook(bookId) {
   const token = localStorage.getItem("ehsanUserToken");
 
   if (!token) {
-    accountMessage("برای خرید کتاب ابتدا وارد حساب کاربری خود شوید.");
-
-    document.getElementById("accountForms").style.display = "block";
-    document.getElementById("loggedIn").style.display = "none";
-
-    document.getElementById("accountForms").scrollIntoView({
-      behavior: "smooth",
-      block: "center"
-    });
-
+    alert("برای خرید کتاب ابتدا وارد حساب کاربری شوید.");
     return;
   }
 
-  accountMessage(
-    "شما وارد حساب شده‌اید. در حال آماده‌سازی خرید کتاب: " + bookId
-  );
+  try {
+    const result = await accountRequest(
+      "/purchases/create",
+      { book_id: bookId },
+      token
+    );
+
+    if (!result.success) {
+      alert(result.error || "ثبت سفارش انجام نشد.");
+      return;
     }
+
+    alert(
+      "سفارش شما با موفقیت ثبت شد.\n" +
+      "شماره سفارش: " + result.order_id +
+      "\nوضعیت: در انتظار پرداخت"
+    );
+
+    if (typeof loadPurchases === "function") {
+      loadPurchases();
+    }
+
+  } catch (error) {
+    alert("خطا در ثبت سفارش: " + error.message);
+  }
+}
     document.getElementById("adminAddBookForm")
 .addEventListener("submit", async function(event) {
   event.preventDefault();
