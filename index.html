@@ -1880,12 +1880,9 @@ document.addEventListener("DOMContentLoaded", async function () {
         buy.textContent = currentLanguage === "fa"
           ? buy.dataset.fa : buy.dataset.en;
 
-        buy.onclick = function () {
-          alert(currentLanguage === "fa"
-            ? "سیستم پرداخت به‌زودی فعال می‌شود."
-            : "Payment will be available soon.");
-        };
-
+        buy.onclick = () => {
+  buyBook(book.book_id);
+};
         card.appendChild(buy);
       }
     }
