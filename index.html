@@ -1531,6 +1531,7 @@ function escapeBookText(value) {
 }
 
 async function loadAdminBooks() {
+async function loadAdminBooks() {
   const list = document.getElementById("adminBooksList");
   const token = localStorage.getItem("ehsanUserToken");
 
@@ -1551,6 +1552,7 @@ async function loadAdminBooks() {
 
     books.forEach(function(book) {
       const item = document.createElement("div");
+
       item.style.cssText =
         "padding:12px;margin:10px 0;border:1px solid #d9e2ec;border-radius:9px";
 
@@ -1558,7 +1560,17 @@ async function loadAdminBooks() {
       name.textContent = book.title_fa;
 
       const price = document.createElement("p");
-      price.textContent = "قیمت: " + book.price;
+      price.textContent =
+        "قیمت: " + Number(book.price).toLocaleString("fa-IR");
+
+      const license = document.createElement("p");
+      const licensed = Number(book.has_legal_license) === 1;
+
+      license.textContent = licensed
+        ? "مجوز قانونی: فعال"
+        : "مجوز قانونی: غیرفعال";
+
+      license.style.color = licensed ? "green" : "red";
 
       const button = document.createElement("button");
       button.type = "button";
@@ -1585,14 +1597,14 @@ async function loadAdminBooks() {
         }
       };
 
-      item.append(name, price, button);
+      item.append(name, price, license, button);
       list.appendChild(item);
     });
 
   } catch (error) {
     list.textContent = "خطا: " + error.message;
   }
-        }
+}
 
 function openAdminBooksPanel() {
   const panel = document.getElementById("adminBooksPanel");
