@@ -1828,10 +1828,49 @@ document.addEventListener("DOMContentLoaded", async function () {
         buy.textContent = currentLanguage === "fa"
           ? buy.dataset.fa : buy.dataset.en;
 
-        buy.onclick = () => {
+       buy.onclick = () => {
   buyBook(book.book_id);
 };
-        card.appendChild(buy);
+card.appendChild(buy);
+
+const read = document.createElement("button");
+read.className = "buy-book-btn";
+read.type = "button";
+read.dataset.fa = "مطالعه نسخه کامل";
+read.dataset.en = "Read Full Book";
+
+read.textContent = currentLanguage === "fa"
+  ? read.dataset.fa : read.dataset.en;
+
+read.onclick = async () => {
+  const token = localStorage.getItem("ehsanUserToken");
+
+  if (!token) {
+    alert("ابتدا وارد حساب کاربری شوید.");
+    return;
+  }
+
+  try {
+    const result = await accountRequest(
+      "/books/access",
+      { book_id: book.book_id },
+      token
+    );
+
+    if (result.success && result.full_book_url) {
+      window.location.href = result.full_book_url;
+    } else {
+      alert("دسترسی مجاز ندارید.");
+    }
+  } catch (error) {
+    alert("دسترسی مجاز ندارید.");
+  }
+};
+
+card.appendChild(read); 
+  
+
+        
       }
     }
 
